@@ -90,7 +90,11 @@ tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
 .bars{display:grid;gap:12px;margin:10px 0 22px;max-width:760px}
 .bar .t{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14.5px;margin-bottom:5px}
 .bar .t span{color:var(--soft)}
-.bar .f{height:26px;background:var(--panel);border-radius:4px;overflow:hidden}
+.bar .f{height:26px;background:var(--panel);border-radius:4px;overflow:hidden;display:flex;align-items:center}
+.bar .f i{flex:none}
+.bar .f em{font-style:normal;font-weight:700;color:var(--red);font-size:14px;margin-left:10px;white-space:nowrap}
+.bar .f .sm{display:none}
+@media(max-width:600px){.bar .f .lg{display:none}.bar .f .sm{display:inline}}
 .bar .f i{display:block;height:100%;background:linear-gradient(90deg,var(--gr) 0 var(--cut),var(--red) var(--cut))}
 .bar.us .f i{background:var(--grn)}
 .bar.us .t b{color:var(--grn)}
@@ -362,7 +366,7 @@ const cmp=[
  {t:'TrainFit Πλήρες, 201–400 μέλη, πληρωμή κάθε μήνα',m:89,y:'€1.068',y2:'€2.136'}
 ];
 const money=v=>'€'+v.toLocaleString('el-GR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
-document.getElementById('bars').innerHTML=cmp.map(r=>`<div class="bar${r.us?' us':''}"><div class="t"><b>${r.t}</b><span><b>${money(r.m)}</b> τον μήνα · ${r.y} τον χρόνο · ${r.y2} τα 2 χρόνια</span></div><div class="f"><i style="width:${r.m/89*100}%;--cut:${27.84/r.m*100}%"></i></div></div>`).join('');
+document.getElementById('bars').innerHTML=cmp.map(r=>`<div class="bar${r.us?' us':''}"><div class="t"><b>${r.t}</b><span><b>${money(r.m)}</b> τον μήνα · ${r.y} τον χρόνο · ${r.y2} τα 2 χρόνια</span></div><div class="f"><i style="width:${r.m/89*72}%;--cut:${27.84/r.m*100}%"></i>${r.us?'':`<em><span class="lg">${(r.m/27.84).toFixed(1).replace('.',',')} φορές πιο ακριβό</span><span class="sm">×${(r.m/27.84).toFixed(1).replace('.',',')}</span></em>`}</div></div>`).join('');
 
 /* finale */
 const grid=document.getElementById('grid');
