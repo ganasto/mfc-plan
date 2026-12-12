@@ -12,7 +12,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#111214);--ink:light-dark(#141414,#ececec);--soft:light-dark(#5d5d5d,#a6a6a6);
 --line:light-dark(#e3e3e3,#2b2c30);--panel:light-dark(#f4f4f3,#1a1b1f);
---red:light-dark(#c8102e,#ff5a68);--y:#e0a800;--o:#e8701a;--g:#1f9a4a;--b:light-dark(#1d5bd6,#5b8cff);--k:light-dark(#151515,#d6d6d6)}
+--red:light-dark(#c8102e,#ff5a68);--grn:light-dark(#16894a,#3fd68a);--gr:light-dark(#b9b9b9,#5a5b60);--y:#e0a800;--o:#e8701a;--g:#1f9a4a;--b:light-dark(#1d5bd6,#5b8cff);--k:light-dark(#151515,#d6d6d6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -91,9 +91,9 @@ tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
 .bar .t{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14.5px;margin-bottom:5px}
 .bar .t span{color:var(--soft)}
 .bar .f{height:26px;background:var(--panel);border-radius:4px;overflow:hidden}
-.bar .f i{display:block;height:100%;background:var(--soft);opacity:.55}
-.bar.us .f i{background:var(--red);opacity:1}
-.bar.us .t b{color:var(--red)}
+.bar .f i{display:block;height:100%;background:linear-gradient(90deg,var(--gr) 0 var(--cut),var(--red) var(--cut))}
+.bar.us .f i{background:var(--grn)}
+.bar.us .t b{color:var(--grn)}
 .months{display:grid;gap:10px;margin:12px 0 20px;max-width:720px}
 .months div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:12px 14px;background:var(--panel);border-radius:6px}
 .months b{font-family:Commissioner,Inter,sans-serif}
@@ -362,7 +362,7 @@ const cmp=[
  {t:'TrainFit Πλήρες, 201–400 μέλη, πληρωμή κάθε μήνα',m:89,y:'€1.068',y2:'€2.136'}
 ];
 const money=v=>'€'+v.toLocaleString('el-GR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
-document.getElementById('bars').innerHTML=cmp.map(r=>`<div class="bar${r.us?' us':''}"><div class="t"><b>${r.t}</b><span><b>${money(r.m)}</b> τον μήνα · ${r.y} τον χρόνο · ${r.y2} τα 2 χρόνια</span></div><div class="f"><i style="width:${r.m/89*100}%"></i></div></div>`).join('');
+document.getElementById('bars').innerHTML=cmp.map(r=>`<div class="bar${r.us?' us':''}"><div class="t"><b>${r.t}</b><span><b>${money(r.m)}</b> τον μήνα · ${r.y} τον χρόνο · ${r.y2} τα 2 χρόνια</span></div><div class="f"><i style="width:${r.m/89*100}%;--cut:${27.84/r.m*100}%"></i></div></div>`).join('');
 
 /* finale */
 const grid=document.getElementById('grid');
