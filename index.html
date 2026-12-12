@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Οικονομικό πλάνο MFC</title>
+<meta name="claude:search" content="Οικονομικό πλάνο για την εφαρμογή διαχείρισης ενός συλλόγου πολεμικών τεχνών. Μια σταθερή γραμμή χρόνου αριστερά χρωματίζεται καθώς ο αναγνώστης κατεβαίνει, από την κατασκευή μέχρι την πώληση σε άλλους συλλόγους. Στο τέλος ένας μετρητής δείχνει τα ετήσια έσοδα για κάθε σύλλογο που προστίθεται, μέχρι τους 30.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111214);--ink:light-dark(#141414,#ececec);--soft:light-dark(#5d5d5d,#a6a6a6);
+--line:light-dark(#e3e3e3,#2b2c30);--panel:light-dark(#f4f4f3,#1a1b1f);
+--red:light-dark(#c8102e,#ff5a68);--y:#e0a800;--o:#e8701a;--g:#1f9a4a;--b:light-dark(#1d5bd6,#5b8cff);--k:light-dark(#151515,#d6d6d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Commissioner,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin:28px 0 10px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:inherit}
+ul{padding-left:20px;margin:0 0 14px;max-width:70ch}li{margin-bottom:8px}
+b,strong{font-weight:700}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+
+/* hero */
+.hero{background:#121212;color:#f3f3f3}
+.hero .in{max-width:1240px;margin:0 auto}
+.kick{color:#bdbdbd;font-size:15px;margin-bottom:14px}
+.hero h1{max-width:20ch}
+.hero h1 em{font-style:normal;color:#ff5a68}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:40px;border-top:3px solid #f3f3f3;padding-top:22px}
+.fig b{display:block;font:800 clamp(28px,3.6vw,44px)/1 Commissioner,Inter,sans-serif}
+.fig span{display:block;color:#c9c9c9;font-size:14.5px;margin-top:8px}
+.fig.r b{color:#ff5a68}
+@media(max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* layout */
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(24px,4vw,64px);max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+aside{position:sticky;top:0;height:100vh;padding:36px 0 28px}
+main section{padding-block:clamp(36px,5vw,64px);border-bottom:1px solid var(--line)}
+main section:last-child{border-bottom:0}
+.when{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;margin-bottom:10px}
+.when i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.big{font:800 clamp(30px,4vw,44px)/1 Commissioner,Inter,sans-serif}
+.note{color:var(--soft);font-size:15px}
+
+/* vertical timeline */
+.tl{position:relative;height:100%}
+.tl .m{position:absolute;right:calc(100% - 72px);transform:translateY(-50%);font-size:13px;color:var(--soft);white-space:nowrap}
+.rail,.full{position:absolute;left:86px;top:0;bottom:0;width:8px}
+.rail{opacity:.22}
+.full{clip-path:inset(0 0 calc(100% - var(--p,0%)) 0)}
+.seg{position:absolute;left:0;width:8px;border-radius:2px}
+.seg.later{background:repeating-linear-gradient(var(--k) 0 6px,transparent 6px 11px)}
+.dia{position:absolute;left:90px;width:16px;height:16px;background:var(--red);transform:translate(-50%,-50%) rotate(45deg);border:2px solid var(--bg)}
+.dot{position:absolute;left:90px;top:var(--p,0%);width:22px;height:22px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);transform:translate(-50%,-50%);box-shadow:0 0 0 4px var(--bg)}
+.tl .ph{position:absolute;left:112px;transform:translateY(-50%);font-size:13.5px;line-height:1.25;color:var(--soft);text-decoration:none;max-width:140px}
+.tl .ph b{display:block;font-size:14px}
+.tl .ph.on{color:var(--ink)}
+.tl .ph.on b{font-size:15px}
+
+/* mobile bar */
+.mbar{display:none}
+@media(max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+ aside{display:none}
+ .mbar{display:block;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+ .mbar .lab{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:8px}
+ .mbar .lab b{font-size:15px}
+ .hb{position:relative;height:8px}
+ .hb .rail,.hb .full{left:0;right:0;top:0;bottom:auto;width:auto;height:8px}
+ .hb .full{clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
+ .hb .seg{top:0;height:8px;width:auto}
+ .hb .seg.later{background:repeating-linear-gradient(90deg,var(--k) 0 6px,transparent 6px 11px)}
+ .hb .dot{left:var(--p,0%);top:4px;width:16px;height:16px;border-width:3px}
+}
+
+/* tables and bars */
+.scroll{overflow-x:auto;margin:6px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--soft);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
+.bars{display:grid;gap:12px;margin:10px 0 22px;max-width:760px}
+.bar .t{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14.5px;margin-bottom:5px}
+.bar .t span{color:var(--soft)}
+.bar .f{height:26px;background:var(--panel);border-radius:4px;overflow:hidden}
+.bar .f i{display:block;height:100%;background:var(--soft);opacity:.55}
+.bar.us .f i{background:var(--red);opacity:1}
+.bar.us .t b{color:var(--red)}
+.months{display:grid;gap:10px;margin:12px 0 20px;max-width:720px}
+.months div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:12px 14px;background:var(--panel);border-radius:6px}
+.months b{font-family:Commissioner,Inter,sans-serif}
+@media(max-width:520px){.months div{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* finale */
+#finale{height:460vh;padding:0;border-bottom:0}
+.stage{position:sticky;top:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-block:32px}
+.count{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:18px 0 6px}
+.count .big{font-size:clamp(56px,9vw,96px);color:var(--b)}
+.count span{font-size:20px;font-weight:600}
+.clubs{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;max-width:620px;margin:14px 0 24px}
+.clubs i{aspect-ratio:1;border-radius:4px;background:var(--panel);border:1px solid var(--line);transition:background .2s}
+.clubs i.on{background:var(--b);border-color:var(--b)}
+.clubs i.mfc{background:var(--red);border-color:var(--red)}
+.money{display:grid;gap:10px;max-width:620px}
+.money .row{display:grid;grid-template-columns:160px minmax(0,1fr) 110px;gap:12px;align-items:center;font-size:15px}
+.money .row b{text-align:right;font-variant-numeric:tabular-nums}
+.money .tr{height:22px;background:var(--panel);border-radius:4px;overflow:hidden}
+.money .tr i{display:block;height:100%;width:0;transition:width .15s}
+.money .net b{font-size:22px;color:var(--b)}
+.flags{display:grid;gap:8px;margin-top:22px;max-width:620px}
+.flag{padding:12px 14px;border-left:4px solid var(--line);color:var(--soft);background:var(--panel);border-radius:0 6px 6px 0;font-size:15px}
+.flag.on{border-left-color:var(--red);color:var(--ink)}
+@media(max-width:900px){.stage{top:64px;min-height:calc(100vh - 64px);padding-block:16px}.count{margin:8px 0 0}.count .big{font-size:56px}}
+@media(max-width:520px){.money .row{grid-template-columns:110px minmax(0,1fr) 84px;font-size:14px}.clubs{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.clubs i,.money .tr i{transition:none}}
+footer{color:var(--soft);font-size:14px}
+
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band">
+ <div class="in">
+  <div class="kick">Εφαρμογή διαχείρισης MFC · οικονομικό πλάνο · Δεκέμβριος 2026</div>
+  <h1>Η σχολή τη χρησιμοποιεί από τον Ιανουάριο, με <em>€28 τον μήνα</em></h1>
+  <div class="figs">
+   <div class="fig"><b>€0</b><span>μέχρι να ολοκληρωθεί</span></div>
+   <div class="fig"><b>€27,84</b><span>τον μήνα μετά (€334,05 τον χρόνο)</span></div>
+   <div class="fig r"><b>€356–734</b><span>κερδίζετε τον χρόνο σε σχέση με το TrainFit Πλήρες</span></div>
+   <div class="fig"><b>200–250</b><span>ώρες δουλειάς συνολικά</span></div>
+  </div>
+ </div>
+</header>
+
+<div class="mbar" aria-hidden="true">
+ <div class="lab"><b id="mName">Κατασκευή</b><span id="mWhen">Δεκ 2026</span></div>
+ <div class="hb" id="hb"></div>
+</div>
+
+<div class="wrap">
+<aside aria-label="Χρονοδιάγραμμα"><div class="tl" id="tl"></div></aside>
+
+<main>
+
+<section id="summary" data-d="2026-12-01">
+ <h2>Σύνοψη</h2>
+ <p>Η εφαρμογή κοστίζει <b>€0 μέχρι να ολοκληρωθεί</b>. Μετά κοστίζει <b>€27,84 τον μήνα</b> (€334,05 τον χρόνο). Σε σχέση με το TrainFit Πλήρες γλιτώνουμε <b>€356 έως €734 τον χρόνο</b>, ανάλογα με τον αριθμό μελών και τον τρόπο πληρωμής.</p>
+ <p>Η εφαρμογή θέλει συνολικά <b>200–250 ώρες δουλειάς</b>. Περίπου το 1/4 από αυτές είναι για να φτάσουμε στο σημείο να περάσουμε τα δικά μας δεδομένα. Από εκεί και πέρα, κάθε μήνα προστίθεται κάτι νέο. Η γραμμή στα αριστερά δείχνει σε ποια φάση βρίσκεστε καθώς διαβάζετε.</p>
+</section>
+
+<section id="build" data-d="2026-12-12">
+ <div class="when"><i style="background:var(--y)"></i>Τώρα – Ιανουάριος 2027 · 1/4 των ωρών</div>
+ <h2>Κατασκευή και δοκιμές: €0</h2>
+ <p>Όσο φτιάχνουμε και δοκιμάζουμε την εφαρμογή με ψεύτικα δεδομένα, δεν πληρώνουμε τίποτα. Όλες οι υπηρεσίες έχουν δωρεάν πακέτο που αρκεί.</p>
+ <div class="scroll"><table>
+  <thead><tr><th>Υπηρεσία</th><th>Τι κάνει</th><th class="n">Κόστος</th></tr></thead>
+  <tbody>
+   <tr><td>Supabase</td><td>Βάση δεδομένων και λογαριασμοί χρηστών</td><td class="n">€0</td></tr>
+   <tr><td>Vercel</td><td>Βάζει την εφαρμογή στο internet</td><td class="n">€0</td></tr>
+   <tr><td>GitHub</td><td>Κρατά τον κώδικα και το ιστορικό του</td><td class="n">€0</td></tr>
+   <tr><td>Domain</td><td>Δεν χρειάζεται ακόμα: χρησιμοποιούμε τη δωρεάν διεύθυνση του Vercel</td><td class="n">€0</td></tr>
+   <tr class="tot"><td>Σύνολο</td><td></td><td class="n">€0</td></tr>
+  </tbody></table></div>
+ <ul>
+  <li>Θα πιεστώ πολύ τις επόμενες εβδομάδες, και μέσα στις γιορτές, με στόχο να περάσουμε τα πρώτα δεδομένα <b>με το νέο έτος</b>.</li>
+  <li>Τα πραγματικά στοιχεία των μελών μπαίνουν μόνο αφού ελέγξουμε ότι δεν τα βλέπει κανείς άλλος εκτός από εμάς.</li>
+ </ul>
+</section>
+
+<section id="first" data-d="2027-02-01">
+ <div class="when"><i style="background:var(--red);transform:rotate(45deg) scale(.8)"></i>Νέο έτος, το αργότερο τέλη Ιανουαρίου</div>
+ <h2>Η σχολή αρχίζει να τη χρησιμοποιεί: €27,84 τον μήνα</h2>
+ <p>Περνάμε τα πραγματικά μέλη και τις συνδρομές τους: ποιος πλήρωσε, ποιος χρωστάει, πότε λήγει η συνδρομή. Μόλις μπουν τα πραγματικά μέλη, πληρώνουμε δύο πράγματα: το Supabase Pro και το domain.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Τι πληρώνουμε</th><th>Πώς πληρώνεται</th><th class="n">Ανά μήνα</th><th class="n">Ανά χρόνο</th><th class="n">Ανά 2 χρόνια</th></tr></thead>
+  <tbody>
+   <tr><td>Supabase Pro (βάση δεδομένων και αντίγραφα ασφαλείας)</td><td>Κάθε μήνα</td><td class="n">€27,45</td><td class="n">€329,40</td><td class="n">€658,80</td></tr>
+   <tr><td>Domain .gr (η διεύθυνσή μας, π.χ. mfc.gr)</td><td>Μία φορά στην αρχή, €9,30 για 2 χρόνια</td><td class="n">€0,39</td><td class="n">€4,65</td><td class="n">€9,30</td></tr>
+   <tr><td>Vercel (φιλοξενία της εφαρμογής)</td><td>Δωρεάν</td><td class="n">€0</td><td class="n">€0</td><td class="n">€0</td></tr>
+   <tr class="tot"><td>Σύνολο</td><td></td><td class="n">€27,84</td><td class="n">€334,05</td><td class="n">€668,10</td></tr>
+  </tbody></table></div>
+ <ul>
+  <li><b>Το domain πληρώνεται μία φορά στην αρχή (€9,30) και καλύπτει 2 χρόνια.</b> Για να συγκρίνεται με τα υπόλοιπα, το διαιρέσαμε σε 24 μήνες: €9,30 ÷ 24 = €0,39 τον μήνα.</li>
+  <li>Από τον 3ο χρόνο η ανανέωση του domain κοστίζει €37,08 ανά 2 χρόνια, δηλαδή €1,55 τον μήνα.</li>
+  <li>Όλες οι τιμές περιλαμβάνουν ΦΠΑ 24%. Το Supabase χρεώνει σε δολάρια ($25), οπότε το ποσό σε ευρώ μπορεί να αλλάξει ±€1 τον μήνα.</li>
+  <li>Επιπλέον αντίγραφο ασφαλείας κάθε εβδομάδα, κρυπτογραφημένο και έξω από το Supabase: €0.</li>
+  <li>Για μόνο τον MFC, το δωρεάν πακέτο του Vercel αρκεί. Αν κάποια στιγμή το Vercel ζητήσει το Pro, προστίθενται €21,95 τον μήνα, πράγμα που το θεωρώ οριακά απίθανο αλλά το αναφέρω για να καλύψω όλα τα πιθανά σενάρια.</li>
+ </ul>
+</section>
+
+<section id="compare" data-d="2027-02-10">
+ <h2>Σύγκριση με το TrainFit Πλήρες</h2>
+ <p>Η δική μας εφαρμογή κοστίζει €27,84 τον μήνα. Το TrainFit Πλήρες κοστίζει €57,50 έως €89 τον μήνα, ανάλογα με τα μέλη και τον τρόπο πληρωμής.</p>
+ <div class="bars" id="bars"></div>
+ <ul>
+  <li><b>Πληρωμή μπροστά:</b> ο σύλλογος δίνει τα λεφτά όλου του χρόνου μαζί στην αρχή (δηλαδή 690€ ή 890€ όλα μπροστά). Τότε το TrainFit χρεώνει 10 μήνες αντί για 12, δηλαδή χαρίζει 2 μήνες. Η τιμή «ανά μήνα» είναι το ποσό του χρόνου ÷ 12.</li>
+  <li><b>Στην δικιά μας εφαρμογή δεν θα χρειαστεί να δώσετε τα λεφτά μπροστά ούτως ή άλλως.</b> Η τιμή του μήνα × 12 για τον χρόνο και × 24 για τα 2 χρόνια. Το κέρδος είναι ακόμα μεγαλύτερο.</li>
+  <li><b>ΦΠΑ:</b> δεν ξέρουμε αν οι τιμές του TrainFit περιλαμβάνουν ΦΠΑ. Αν δεν τον περιλαμβάνουν, το TrainFit κοστίζει 24% περισσότερο από όσο δείχνουν οι μπάρες. Οι δικές μας τιμές περιλαμβάνουν ήδη ΦΠΑ.</li>
+ </ul>
+ <h3>Πόσα κερδίζετε</h3>
+ <div class="scroll"><table>
+  <thead><tr><th>Σε σχέση με TrainFit Πλήρες</th><th class="n">Ανά μήνα</th><th class="n">Ανά χρόνο</th><th class="n">Ανά 2 χρόνια</th></tr></thead>
+  <tbody>
+   <tr><td>81–200 μέλη, πληρωμή μπροστά</td><td class="n">€29,66</td><td class="n">€355,95</td><td class="n">€711,90</td></tr>
+   <tr><td>81–200 μέλη, πληρωμή κάθε μήνα</td><td class="n">€41,16</td><td class="n">€493,95</td><td class="n">€987,90</td></tr>
+   <tr><td>201–400 μέλη, πληρωμή μπροστά</td><td class="n">€46,33</td><td class="n">€555,95</td><td class="n">€1.111,90</td></tr>
+   <tr><td>201–400 μέλη, πληρωμή κάθε μήνα</td><td class="n">€61,16</td><td class="n">€733,95</td><td class="n">€1.467,90</td></tr>
+  </tbody></table></div>
+ <p class="note">Επαναλαμβάνω, αυτά είναι τα καθαρά έξοδα που θα έχουμε για να φτιαχτεί και να υπάρξει η εφαρμογή και δεν μετράμε τη δουλειά μου για την κατασκευή.</p>
+</section>
+
+<section id="perfect" data-d="2027-02-15">
+ <div class="when"><i style="background:var(--o)"></i>Φεβρουάριος – Μάιος 2027 · 3/4 των ωρών</div>
+ <h2>Την κάνουμε τέλεια για τον MFC</h2>
+ <p>Η σχολή τη χρησιμοποιεί ήδη, και κάθε μήνα προστίθεται κάτι νέο. Το κόστος μένει €27,84 τον μήνα.</p>
+ <div class="months">
+  <div><b>Φεβρουάριος – Μάρτιος</b><span>Πρόγραμμα μαθημάτων και QR στην είσοδο: κάθε μέλος σκανάρει όταν μπαίνει και η παρουσία καταγράφεται αυτόματα</span></div>
+  <div><b>Απρίλιος</b><span>Εφαρμογή στο κινητό κάθε μέλους: βλέπει τη συνδρομή του, τις πληρωμές του και το πρόγραμμα</span></div>
+  <div><b>Μάιος</b><span>Προσωπική εξέλιξη κάθε μέλους και νικητής του μήνα</span></div>
+ </div>
+</section>
+
+<section id="ready" data-d="2027-06-01">
+ <div class="when"><i style="background:var(--g)"></i>Ιούνιος – Αύγουστος 2027 · ≈ 100 ώρες</div>
+ <h2>Έτοιμη και για άλλους συλλόγους</h2>
+ <p>Αφού δουλέψει στον MFC, μπορούμε να την προσφέρουμε και σε άλλους συλλόγους. Στόχος είναι να είναι <b>έτοιμη για πώληση πριν τον Σεπτέμβριο</b>, για τη νέα σεζόν.</p>
+ <h3>Τι χρειάζεται επιπλέον</h3>
+ <ul>
+  <li><b>Περίπου 100 ώρες δουλειάς:</b> ξεχωριστά δεδομένα ανά σύλλογο και έλεγχος ασφαλείας, εγγραφή νέου συλλόγου, προσαρμογή ανά σύλλογο (λογότυπο, πακέτα, πρόγραμμα, ζώνες), πίνακας διαχείρισης όλων των συλλόγων, σελίδα παρουσίασης, όροι χρήσης και πολιτική απορρήτου.</li>
+  <li><b>Πληρωμή με κάρτα μέσα από την εφαρμογή: επιπλέον περίπου 30 ώρες.</b> Δεν χρειάζεται από την αρχή: οι σύλλογοι μπορούν να πληρώνουν με τραπεζική μεταφορά και τιμολόγιο.</li>
+  <li><b>Υποστήριξη:</b> περίπου 2–3 ώρες για κάθε νέο σύλλογο (εισαγωγή μελών, εκπαίδευση) και περίπου 1 ώρα τον μήνα ανά σύλλογο.</li>
+  <li><b>Vercel Pro: +€21,95 τον μήνα.</b> Το δωρεάν πακέτο δεν επιτρέπεται για εμπορική χρήση.</li>
+  <li><b>Τιμολόγηση μέσω της επιχείρησής σας.</b> Πρέπει να το επιβεβαιώσει ο λογιστής σας.</li>
+ </ul>
+</section>
+
+<section id="clubs" data-d="2027-09-01">
+ <div class="when"><i style="background:var(--b)"></i>Από τον Σεπτέμβριο 2027</div>
+ <h2>Μπαίνουν οι πρώτοι σύλλογοι: €51 τον μήνα</h2>
+ <p>Μου είπατε για <b>€50 ανά σύλλογο</b>. Εγώ το υπολόγισα με <b>€35</b>, όσο το φθηνότερο πακέτο του TrainFit: σε αυτή την τιμή είμαστε ασυναγώνιστοι σε σχέση με την άλλη εφαρμογή.</p>
+ <div class="scroll"><table>
+  <thead><tr><th>Έξοδα και έσοδα</th><th class="n">Ανά μήνα</th></tr></thead>
+  <tbody>
+   <tr><td>Έξοδα υπηρεσιών όταν πουλάμε (Supabase Pro + Vercel Pro + domain, με ΦΠΑ)</td><td class="n"><b>€51</b></td></tr>
+   <tr><td>Έσοδα ανά σύλλογο (π.χ. €35, όσο το TrainFit Βασικό)</td><td class="n"><b>€35</b></td></tr>
+   <tr><td>Με <b>2 συλλόγους</b></td><td class="n">€70 έσοδα: καλύπτουν όλα τα έξοδα, <b>και του MFC</b></td></tr>
+   <tr><td>Με <b>10 συλλόγους</b></td><td class="n">€350 έσοδα − €51 έξοδα = <b>€299</b>, πριν από λογιστή και φόρους</td></tr>
+  </tbody></table></div>
+ <p>Δηλαδή, από τον 2ο σύλλογο που θα πληρώνει, <b>η εφαρμογή του MFC γίνεται δωρεάν</b>.</p>
+</section>
+
+<section id="scale" data-d="2027-11-15">
+ <h2>Πότε ανεβαίνουν τα έξοδα</h2>
+ <p>Τα έξοδα ανεβαίνουν πολύ πιο αργά από τα έσοδα. Κάθε σύλλογος έχει λίγα δεδομένα, οπότε οι ίδιες υπηρεσίες αρκούν για πολλούς συλλόγους.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Σύλλογοι</th><th>Τι χρειάζεται επιπλέον</th><th class="n">Έξοδα ανά μήνα (με ΦΠΑ)</th><th class="n">Έσοδα στα €35 ανά σύλλογο</th></tr></thead>
+  <tbody>
+   <tr><td><b>1–30</b></td><td>Τίποτα</td><td class="n"><b>€51</b></td><td class="n">έως €1.050</td></tr>
+   <tr><td><b>περίπου 30</b></td><td>Υπηρεσία email επί πληρωμή, για συνδέσεις και ειδοποιήσεις</td><td class="n"><b>€73</b></td><td class="n">€1.050</td></tr>
+   <tr><td><b>περίπου 50</b></td><td>Ισχυρότερος server στο Supabase</td><td class="n"><b>€90</b></td><td class="n">€1.750</td></tr>
+   <tr><td><b>περίπου 150</b></td><td>Ακόμα ισχυρότερος server</td><td class="n"><b>€140</b></td><td class="n">€5.250</td></tr>
+  </tbody></table></div>
+ <p class="note">Τα όρια είναι εκτίμηση: εξαρτώνται από το πόσο χρησιμοποιούν την εφαρμογή τα μέλη. Οι αναβαθμίσεις γίνονται με ένα κλικ, όταν φανεί ότι χρειάζονται.</p>
+</section>
+
+<section id="support" data-at="88">
+ <div class="when"><i style="background:var(--k)"></i>Αργότερα, γύρω στους 30 συλλόγους</div>
+ <h2>Το επόμενο μεγάλο έξοδο: εξυπηρέτηση πελατών</h2>
+ <p><b>Το επόμενο μεγάλο έξοδο, αν όλα πάνε καλά, θα είναι η υποστήριξη πελατών.</b> Κάθε σύλλογος θέλει περίπου 1 ώρα υποστήριξης τον μήνα. Με 30 συλλόγους αυτό είναι περίπου 30 ώρες τον μήνα, σχεδόν μία δεύτερη δουλειά. Γύρω σε εκείνο το σημείο θα χρειαστούμε κάποιον που θα κάνει την υποστήριξη και θα πληρώνεται γι' αυτό.</p>
+</section>
+
+<section id="finale" data-at="92">
+ <div class="stage">
+  <h2>Κάθε σύλλογος προσθέτει €420 τον χρόνο</h2>
+  <p class="note">Από 1 μέχρι 30 συλλόγους, στα €35 τον μήνα ανά σύλλογο: από €420 σε €12.600 έσοδα τον χρόνο. Κατεβείτε για να προστεθούν ένας-ένας.</p>
+  <div class="count"><span class="big" id="n">1</span><span id="nl">σύλλογος</span></div>
+  <div class="clubs" id="grid" aria-hidden="true"></div>
+  <div class="money">
+   <div class="row"><span>Έσοδα τον χρόνο</span><div class="tr"><i id="rb" style="background:var(--b)"></i></div><b id="rev">€420</b></div>
+   <div class="row"><span>Έξοδα υπηρεσιών</span><div class="tr"><i id="cb" style="background:var(--soft)"></i></div><b id="cost">€612</b></div>
+   <div class="row net"><span>Μένουν</span><div></div><b id="net">−€192</b></div>
+  </div>
+  <div class="flags">
+   <div class="flag" id="f2">Από τον 2ο σύλλογο τα έσοδα καλύπτουν όλα τα έξοδα: η εφαρμογή του MFC γίνεται δωρεάν.</div>
+   <div class="flag" id="f30">Στους 30 συλλόγους: υπηρεσία email επί πληρωμή, και άτομο για την εξυπηρέτηση πελατών.</div>
+  </div>
+  <p class="note" style="margin-top:16px">Τα ποσά είναι πριν από λογιστή, φόρους και την αμοιβή του ατόμου υποστήριξης.</p>
+ </div>
+</section>
+
+<section id="sources" data-at="100">
+ <h2>Πηγές</h2>
+ <ul>
+  <li><a href="https://app.trainfit.gr/trainfit?lang=el">TrainFit: τιμές</a></li>
+  <li><a href="https://supabase.com/pricing">Supabase: τιμολόγηση</a></li>
+  <li><a href="https://supabase.com/changelog/44968-upcoming-tax-collection-on-supabase-invoices">Supabase: ΦΠΑ στα τιμολόγια</a></li>
+  <li><a href="https://vercel.com/legal/terms">Vercel: όροι χρήσης (δωρεάν πακέτο)</a></li>
+  <li><a href="https://www.papaki.com/domain-names-timokatalogos/?lang=en">Papaki: τιμοκατάλογος domain</a></li>
+ </ul>
+ <footer>Εφαρμογή διαχείρισης MFC · οικονομικό πλάνο · Δεκέμβριος 2026</footer>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const lo=Date.parse('2026-12-01'),hi=Date.parse('2028-01-01');
+const at=d=>(Date.parse(d)-lo)/(hi-lo)*80;
+const phases=[
+ {k:'build',name:'Κατασκευή',sub:'€0',from:'2026-12-12',to:'2027-02-01',c:'var(--y)',href:'#build'},
+ {k:'perfect',name:'Τέλεια για τον MFC',sub:'€28 τον μήνα',from:'2027-02-01',to:'2027-06-01',c:'var(--o)',href:'#perfect'},
+ {k:'ready',name:'Έτοιμη για άλλους',sub:'≈ 100 ώρες',from:'2027-06-01',to:'2027-09-01',c:'var(--g)',href:'#ready'},
+ {k:'clubs',name:'Πρώτοι σύλλογοι',sub:'€51 τον μήνα',from:'2027-09-01',to:'2028-01-01',c:'var(--b)',href:'#clubs'}
+];
+const segs=phases.map(p=>({a:at(p.from),b:at(p.to),c:p.c}));
+const later={a:80,b:100};
+const names=['Ιαν','Φεβ','Μάρ','Απρ','Μάι','Ιούν','Ιούλ','Αύγ','Σεπ','Οκτ','Νοέ','Δεκ'];
+const months=Array.from({length:13},(_,i)=>{const y=2026+Math.floor((11+i)/12),m=(11+i)%12;return{y,m,a:at(`${y}-${String(m+1).padStart(2,'0')}-01`),b:at(i===12?'2028-01-01':`${2026+Math.floor((12+i)/12)}-${String((12+i)%12+1).padStart(2,'0')}-01`)}});
+const segHTML=(v)=>segs.map(s=>v?`<i class="seg" style="top:${s.a}%;height:${s.b-s.a}%;background:${s.c}"></i>`:`<i class="seg" style="left:${s.a}%;width:${s.b-s.a}%;background:${s.c}"></i>`).join('')+(v?`<i class="seg later" style="top:${later.a}%;height:${later.b-later.a}%"></i>`:`<i class="seg later" style="left:${later.a}%;width:${later.b-later.a}%"></i>`);
+
+const tl=document.getElementById('tl');
+const mid=p=>(at(p.from)+at(p.to))/2;
+tl.innerHTML=
+ months.map(o=>`<span class="m" style="top:${(o.a+o.b)/2}%">${names.at(o.m)}${o.m===0||o.y===2026?' '+o.y:''}</span>`).join('')+
+ `<span class="m" style="top:90%">Αργότερα</span>`+
+ `<div class="rail">${segHTML(true)}</div><div class="full">${segHTML(true)}</div>`+
+ `<span class="dia" style="top:${at('2027-02-01')}%"></span>`+
+ phases.map(p=>`<a class="ph" data-k="${p.k}" href="${p.href}" style="top:${mid(p)}%"><b>${p.name}</b>${p.sub}</a>`).join('')+
+ `<a class="ph" data-k="first" href="#first" style="top:${at('2027-02-01')+3.2}%"><b>Πρώτα δεδομένα</b>τέλη Ιανουαρίου</a>`+
+ `<a class="ph" data-k="later" href="#support" style="top:90%"><b>30 σύλλογοι</b>άτομο υποστήριξης</a>`+
+ `<span class="dot"></span>`;
+const hb=document.getElementById('hb');
+hb.innerHTML=`<div class="rail">${segHTML(false)}</div><div class="full">${segHTML(false)}</div><span class="dot"></span>`;
+
+const secs=[...document.querySelectorAll('main section')].map(s=>({el:s,p:s.dataset.d?at(s.dataset.d):Number(s.dataset.at)}));
+const labels=[...tl.querySelectorAll('.ph')];
+const mName=document.getElementById('mName'),mWhen=document.getElementById('mWhen');
+const phaseAt=p=>{
+ if(p>=80)return{k:'later',name:'Αργότερα: 30 σύλλογοι'};
+ if(p>=at('2027-02-01')-0.01&&p<at('2027-02-12'))return{k:'first',name:'Πρώτα δεδομένα'};
+ return phases.find(x=>p<at(x.to))||phases.at(-1);
+};
+const monthWord=p=>{if(p>=80)return'Αργότερα';const t=lo+p/80*(hi-lo),d=new Date(t);return`${names.at(d.getUTCMonth())} ${d.getUTCFullYear()}`};
+
+/* comparison bars */
+const cmp=[
+ {t:'Δική μας εφαρμογή',m:27.84,y:'€334,05',y2:'€668,10',us:1},
+ {t:'TrainFit Πλήρες, 81–200 μέλη, πληρωμή μπροστά',m:57.5,y:'€690',y2:'€1.380'},
+ {t:'TrainFit Πλήρες, 81–200 μέλη, πληρωμή κάθε μήνα',m:69,y:'€828',y2:'€1.656'},
+ {t:'TrainFit Πλήρες, 201–400 μέλη, πληρωμή μπροστά',m:74.17,y:'€890',y2:'€1.780'},
+ {t:'TrainFit Πλήρες, 201–400 μέλη, πληρωμή κάθε μήνα',m:89,y:'€1.068',y2:'€2.136'}
+];
+const money=v=>'€'+v.toLocaleString('el-GR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+document.getElementById('bars').innerHTML=cmp.map(r=>`<div class="bar${r.us?' us':''}"><div class="t"><b>${r.t}</b><span><b>${money(r.m)}</b> τον μήνα · ${r.y} τον χρόνο · ${r.y2} τα 2 χρόνια</span></div><div class="f"><i style="width:${r.m/89*100}%"></i></div></div>`).join('');
+
+/* finale */
+const grid=document.getElementById('grid');
+grid.innerHTML=Array.from({length:30},()=>'<i></i>').join('');
+const cells=[...grid.children];
+const fin=document.getElementById('finale');
+const eur=v=>(v<0?'−':'')+'€'+Math.abs(v).toLocaleString('el-GR');
+const nEl=document.getElementById('n'),nl=document.getElementById('nl'),rev=document.getElementById('rev'),cost=document.getElementById('cost'),net=document.getElementById('net'),rb=document.getElementById('rb'),cb=document.getElementById('cb'),f2=document.getElementById('f2'),f30=document.getElementById('f30');
+let lastN=0;
+const setN=n=>{
+ if(n===lastN)return;lastN=n;
+ const r=n*420,c=n>=30?876:612;
+ nEl.textContent=n;nl.textContent=n===1?'σύλλογος':'σύλλογοι';
+ rev.textContent=eur(r);cost.textContent=eur(c);net.textContent=eur(r-c);
+ rb.style.width=(r/12600*100)+'%';cb.style.width=(c/12600*100)+'%';
+ cells.forEach((el,i)=>{el.className=i<n?'on':''});
+ f2.classList.toggle('on',n>=2);f30.classList.toggle('on',n>=30);
+};
+
+const root=document.documentElement;
+const update=()=>{
+ const y=innerHeight*0.35;
+ let p=secs[0].p;
+ for(let i=0;i<secs.length;i++){
+  const top=secs[i].el.getBoundingClientRect().top;
+  if(top<=y){
+   const next=secs.at(i+1);
+   if(next){const nt=next.el.getBoundingClientRect().top;const f=Math.min(1,Math.max(0,(y-top)/(nt-top)));p=secs[i].p+(next.p-secs[i].p)*f}else p=secs[i].p;
+  }
+ }
+ root.style.setProperty('--p',p+'%');
+ const ph=phaseAt(p);
+ labels.forEach(l=>l.classList.toggle('on',l.dataset.k===ph.k));
+ mName.textContent=ph.name;mWhen.textContent=monthWord(p);
+ const fr=fin.getBoundingClientRect();
+ const f=Math.min(1,Math.max(0,-fr.top/(fr.height-innerHeight)));
+ setN(Math.max(1,Math.min(30,Math.ceil(f*30))));
+};
+let raf=0;
+const onScroll=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})};
+addEventListener('scroll',onScroll,{passive:true});
+addEventListener('resize',onScroll);
+setN(1);update();
+}
+</script>
+</body>
+</html>
